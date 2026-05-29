@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
     <title>Grid</title>
     <style>
       :root {
@@ -19,6 +22,7 @@
         font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
         background: #ffffff;
         color: #111827;
+        -webkit-text-size-adjust: 100%;
       }
 
       .table-wrap {
@@ -182,13 +186,15 @@
 
       const states = ["none", "green", "yellow"];
 
-      let lastTouchEnd = 0;
-      document.addEventListener(
+      let lastTapTime = 0;
+      body.addEventListener(
         "touchend",
         (e) => {
+          const btn = e.target.closest("button");
+          if (!btn) return;
           const now = Date.now();
-          if (now - lastTouchEnd <= 300) e.preventDefault();
-          lastTouchEnd = now;
+          if (now - lastTapTime <= 350) e.preventDefault();
+          lastTapTime = now;
         },
         { passive: false },
       );
