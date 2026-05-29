@@ -15,7 +15,7 @@
 
       body {
         margin: 0;
-        padding: 24px;
+        padding: clamp(12px, 3vw, 24px);
         font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
         background: #ffffff;
         color: #111827;
@@ -24,6 +24,8 @@
       .table-wrap {
         max-width: 980px;
         margin: 0 auto;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
       }
 
       .toolbar {
@@ -58,6 +60,7 @@
         border-radius: 10px;
         font-weight: 700;
         cursor: pointer;
+        touch-action: manipulation;
       }
 
       .btn:focus-visible {
@@ -69,6 +72,7 @@
         width: 100%;
         border-collapse: collapse;
         table-layout: fixed;
+        min-width: 640px;
       }
 
       th,
@@ -81,7 +85,7 @@
         font-weight: 700;
         text-align: center;
         padding: 10px 8px;
-        font-size: 20px;
+        font-size: clamp(16px, 3.5vw, 20px);
         letter-spacing: 0.2px;
       }
 
@@ -91,13 +95,16 @@
         font-weight: 600;
         background: var(--cell-bg);
         padding: 10px 8px;
-        font-size: 18px;
+        font-size: clamp(14px, 3.3vw, 18px);
+        position: sticky;
+        left: 0;
+        z-index: 2;
       }
 
       td.cell {
         padding: 0;
         background: var(--cell-bg);
-        height: 40px;
+        height: 44px;
       }
 
       .cell > button {
@@ -107,6 +114,7 @@
         background: transparent;
         cursor: pointer;
         display: block;
+        touch-action: manipulation;
       }
 
       .cell > button:focus-visible {
@@ -120,6 +128,24 @@
 
       .cell.state-yellow > button {
         background: var(--yellow-bg);
+      }
+
+      @media (max-width: 520px) {
+        .toolbar {
+          align-items: stretch;
+        }
+
+        .btn {
+          width: 100%;
+        }
+
+        .stats {
+          gap: 8px;
+        }
+
+        .stats .pill {
+          font-size: 13px;
+        }
       }
     </style>
   </head>
@@ -155,6 +181,17 @@
       const countTotal = document.getElementById("count-total");
 
       const states = ["none", "green", "yellow"];
+
+      let lastTouchEnd = 0;
+      document.addEventListener(
+        "touchend",
+        (e) => {
+          const now = Date.now();
+          if (now - lastTouchEnd <= 300) e.preventDefault();
+          lastTouchEnd = now;
+        },
+        { passive: false },
+      );
 
       const setCellState = (cell, state) => {
         cell.classList.remove("state-green", "state-yellow");
